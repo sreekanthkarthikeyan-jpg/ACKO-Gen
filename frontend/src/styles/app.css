@@ -1,0 +1,391 @@
+/* Layout for Icon Gen's own pieces. Mobile first: 600, 900 and 1200 add room. */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: 140px; background: var(--ig-page); }
+body { margin: 0; background: var(--ig-page); color: var(--textPrimary); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, fieldset { margin: 0; padding: 0; }
+h1, h2 { text-wrap: balance; }
+ul { list-style: none; }
+img { display: block; max-width: 100%; }
+button, a, label { touch-action: manipulation; }
+.ig-break { overflow-wrap: anywhere; }
+.ig-two-lines { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: break-word; }
+.ig-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Header */
+.ig-skip { position: absolute; z-index: var(--zToast); top: var(--spacing8); left: var(--ig-edge); }
+.ig-skip:not(:focus) { opacity: 0; pointer-events: none; }
+.ig-header { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--spacing32); padding: 0 var(--ig-edge); border-bottom: 1px solid var(--ig-line); }
+.ig-brand img { border-radius: var(--radiusLg); }
+.ig-brand { display: flex; align-items: center; gap: var(--spacing8); min-height: 60px; color: inherit; text-decoration: none; }
+.ig-tabs { order: 1; display: flex; flex-basis: 100%; gap: var(--spacing24); }
+.ig-tab { display: flex; align-items: center; gap: var(--spacing8); min-height: var(--ig-control); border-bottom: 2px solid transparent; color: var(--textSecondary); font-size: 16px; line-height: 24px; font-weight: 500; text-decoration: none; white-space: nowrap; }
+.ig-tab[aria-current='page'] { color: var(--textPrimary); border-bottom-color: var(--textPrimary); }
+.ig-account { position: relative; margin-left: auto; }
+.ig-account-button { display: grid; place-items: center; width: var(--ig-target); height: var(--ig-target); padding: 0; border: 0; border-radius: var(--radiusFull); background: none; cursor: pointer; }
+.ig-account-panel { position: absolute; z-index: var(--zDropdown); top: calc(100% + var(--spacing4)); right: 0; width: min(280px, calc(100vw - 2 * var(--ig-edge))); animation: ig-enter var(--motion-base) var(--ease-enter); }
+.ig-account-panel > .acko-card { display: grid; gap: var(--spacing16); padding: var(--spacing16); }
+@keyframes ig-enter { from { opacity: 0; transform: translateY(-4px); } }
+
+/* Page */
+/* isolate: keeps the sticky search bar under the header's account panel. */
+.ig-page { isolation: isolate; padding: var(--spacing24) var(--ig-edge) var(--spacing48); }
+/* Log in: the logo, one field and one button. */
+.ig-signin { display: grid; align-content: center; justify-items: center; min-height: 100dvh; padding: var(--ig-edge); }
+.ig-signin form { display: grid; gap: var(--spacing24); width: 100%; max-width: 400px; }
+.ig-signin img { justify-self: center; border-radius: var(--radius4xl); }
+.ig-signin h1 { margin-bottom: var(--spacing16); text-align: center; }
+/* Title and one line on the left, the page's action on the right. */
+.ig-page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--spacing16); margin-bottom: var(--spacing24); }
+.ig-page-head > div { display: grid; flex: 1 1 200px; gap: var(--spacing4); min-width: 0; }
+.ig-one-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Nothing here yet. */
+/* In the middle of the space below the page's title. */
+.ig-nothing { display: grid; align-content: center; justify-items: center; gap: var(--spacing8); max-width: 480px; min-height: calc(100dvh - var(--ig-page-top)); margin: 0 auto; padding: var(--spacing32) 0; }
+.ig-nothing .acko-typography { text-align: center; text-wrap: balance; }
+.ig-nothing-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--spacing12); margin-top: var(--spacing16); }
+.ig-fan { display: flex; justify-content: center; margin-bottom: var(--spacing16); }
+.ig-fan .ig-tile { width: 112px; margin: 0; }
+.ig-fan .ig-tile:nth-child(2) { z-index: 1; width: 136px; margin: 0 -28px; box-shadow: var(--ig-shadow-soft); }
+.ig-fan .ig-tile:not(:nth-child(2)) { align-self: center; opacity: 0.72; }
+.ig-notice { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing16); max-width: 640px; padding-top: var(--spacing32); }
+
+/* Library */
+.ig-search-bar { position: sticky; z-index: var(--zSticky); top: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--spacing12); margin: calc(-1 * var(--spacing12)) calc(-1 * var(--ig-edge)) 0; padding: var(--spacing12) var(--ig-edge) var(--spacing16); border-bottom: 1px solid var(--ig-line); background: var(--ig-page); }
+.ig-segments { display: flex; flex-wrap: wrap; gap: var(--spacing8); }
+/* Search and New icon, with the categories under them. From 900px all three share one row. */
+.ig-search-bar > .ig-segments { grid-column: 1 / -1; }
+.ig-search-bar > .acko-button { grid-area: 1 / 2; }
+/* One row that scrolls on a phone, so it can stay in view without covering the icons. */
+.ig-search-bar .ig-segments { flex-wrap: nowrap; margin: -4px calc(-1 * var(--ig-edge)); padding: 4px var(--ig-edge); overflow-x: auto; scrollbar-width: none; }
+.ig-search-bar .acko-toggle { flex: none; }
+/* Close together inside a group, clear room between groups. */
+.ig-section { margin-top: var(--spacing32); }
+.ig-section ~ .ig-section { margin-top: var(--spacing48); }
+.ig-section-head { display: flex; align-items: baseline; gap: var(--spacing8); margin-bottom: var(--spacing16); font-variant-numeric: tabular-nums; }
+.ig-section-head > :last-child:not(:first-child) { flex: none; }
+.ig-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--ig-tile-min), 1fr)); gap: var(--spacing24) var(--spacing16); }
+.ig-grid-large { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ig-item { position: relative; min-width: 0; }
+.ig-item-open { display: grid; align-content: start; width: 100%; padding: 0; border: 0; border-radius: var(--ig-card-radius); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ig-item-open .ig-tile img { transition: transform var(--motion-base) var(--ease-move); }
+/* Quick download needs a mouse or a keyboard. On touch, the panel has the button. */
+/* 32px to see, 44px to press. Always solid, so the icon never shows through. */
+.ig-item .ig-item-download { position: absolute; top: var(--spacing8); right: var(--spacing8); opacity: 0; pointer-events: none; }
+.ig-item .ig-item-download::before { content: ''; position: absolute; inset: calc((32px - var(--ig-target)) / 2 - 1px); }
+.ig-item:has(:focus-visible) .ig-item-download, .ig-item .ig-item-download[aria-busy='true'] { opacity: 1; pointer-events: auto; }
+.ig-item-open:focus-visible .ig-tile img { transform: scale(1.04); }
+.ig-tile { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; aspect-ratio: 1; margin-bottom: var(--spacing8); overflow: hidden; border: 1px solid var(--ig-line); border-radius: var(--ig-card-radius); background: var(--ig-stage); text-align: center; }
+.ig-tile img { width: 76%; height: 76%; object-fit: contain; }
+/* An empty place, waiting for the next one. */
+.ig-tile.is-new { border: 1px dashed var(--ig-control-border); background: none; }
+.ig-tile.is-picked { border-color: var(--brandSelectionDefault); box-shadow: inset 0 0 0 1px var(--brandSelectionDefault); }
+
+/* M4. Two names for one fade, so each change starts it again. */
+.ig-results[data-turn='0'] { animation: ig-fade-a var(--motion-fast) var(--ease-enter); }
+.ig-results[data-turn='1'] { animation: ig-fade-b var(--motion-fast) var(--ease-enter); }
+@keyframes ig-fade-a { from { opacity: 0; } }
+@keyframes ig-fade-b { from { opacity: 0; } }
+
+/* Icon panel. Phone first: the whole screen, then the right side, then beside the grid. */
+.ig-library { overflow-anchor: none; }
+.ig-library-main { min-width: 0; }
+/* No box of its own, so the search bar can stick to the whole page. */
+.ig-contents { display: contents; }
+.ig-no-scroll { overflow: hidden; }
+.ig-panel { position: fixed; z-index: var(--zModal); inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--ig-edge); background: var(--ig-page); animation: ig-panel-in var(--motion-medium) var(--ease-enter); }
+.ig-panel:focus-visible { outline-offset: -2px; }
+.ig-panel-body { display: grid; gap: var(--spacing16); animation: ig-fade-a var(--motion-fast) var(--ease-enter); }
+.ig-stage { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; aspect-ratio: 1; border: 1px solid var(--ig-line); border-radius: var(--ig-card-radius); background: var(--ig-stage); transition: background-color var(--motion-fast) var(--ease-move); }
+.ig-stage.is-dark { border-color: var(--ig-stage-dark); background: var(--ig-stage-dark); }
+.ig-stage-dark.acko-button { position: absolute; top: var(--spacing8); right: var(--spacing8); }
+.ig-stage img { width: 84%; height: 84%; object-fit: contain; }
+/* Wider than tall, so the actions sit higher and the icon still leads. */
+.ig-panel .ig-stage { aspect-ratio: 5 / 4; }
+/* Stays in view, so the panel can be closed from anywhere in it. */
+.ig-panel-head { position: sticky; z-index: 1; top: 0; display: flex; justify-content: space-between; gap: var(--spacing8); background: var(--ig-page); }
+.ig-panel-head::before { content: ''; position: absolute; right: 0; bottom: 100%; left: 0; height: var(--spacing32); background: var(--ig-page); }
+/* What scrolls under the name fades out. At rest this sits in the empty gap, so it can't be seen. */
+.ig-panel-head::after { content: ''; position: absolute; top: 100%; right: 0; left: 0; height: var(--spacing16); background: linear-gradient(var(--ig-page), transparent); pointer-events: none; }
+.ig-panel-head > div { min-width: 0; }
+/* Level with the name, and with the picture's right edge. It takes no height of its own, and is a little easier to hit than it looks. */
+.ig-panel-head > .acko-button { flex: none; margin-block: -5px; }
+.ig-panel-head > .acko-button::after { content: ''; position: absolute; inset: -5px; }
+/* Everything sits on the same two columns. Gaps are 12 inside a group, 16 between groups and 24 between parts. */
+.ig-panel-actions { display: grid; gap: var(--spacing16); }
+.ig-panel-actions > .acko-button { margin-top: calc(-1 * var(--spacing4)); }
+.ig-download { display: grid; gap: var(--spacing12); }
+.ig-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing12); }
+.ig-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing12); }
+.ig-panel-part { display: grid; justify-items: start; gap: var(--spacing12); margin-top: var(--spacing8); }
+.ig-panel-part > .acko-separator { margin-bottom: var(--spacing12); }
+.ig-similar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing8); width: 100%; }
+.ig-confirm { display: flex; flex-wrap: wrap; gap: var(--spacing8); }
+
+/* Combine */
+/* What to combine, and the button, in one row. On a phone the button goes under the two. */
+.ig-combine { display: grid; gap: var(--spacing12); margin-top: var(--spacing24); padding: var(--spacing16); }
+.ig-combine-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--spacing12); }
+.ig-combine-row > .acko-button { grid-column: 1 / -1; }
+.ig-combine-plus { display: grid; align-items: center; height: 96px; }
+.ig-slot { display: grid; align-content: start; gap: var(--spacing8); min-width: 0; }
+.ig-slot-name { min-width: 0; }
+.ig-combine > div:empty { display: none; }
+.ig-loading-tile { width: 100%; aspect-ratio: 1; }
+.ig-slot-stage { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; height: 96px; border: 1px solid var(--ig-line); border-radius: var(--ig-card-radius); background: var(--ig-page); }
+.ig-slot-stage.is-new { border: 1px dashed var(--ig-control-border-hover); background: none; }
+/* A square box for each, so a wide icon doesn't look bigger than a tall one. */
+.ig-slot-stage img { width: auto; height: 84%; aspect-ratio: 1; object-fit: contain; }
+.ig-swap { display: flex; flex-wrap: wrap; gap: var(--spacing8); max-height: 296px; padding: var(--spacing4); overflow-y: auto; }
+/* Approved icons as chips: big enough to recognise. */
+.ig-chip { padding-inline: var(--spacing8) var(--spacing16); }
+.ig-chip .acko-chip-icon { width: 32px; height: 32px; }
+.ig-chip.acko-chip-lg .acko-chip-icon { width: 44px; height: 44px; }
+.ig-chip img { width: 100%; height: 100%; object-fit: contain; }
+
+/* Messages */
+.ig-notices { position: fixed; z-index: var(--zToast); right: var(--ig-edge); bottom: var(--ig-edge); left: var(--ig-edge); display: grid; justify-items: center; pointer-events: none; }
+
+@keyframes ig-panel-in { from { opacity: 0; transform: translateX(16px); } }
+
+/* Create. The form on the side in every state, with empty places (A4) or the result (A5 to A7) beside it. */
+.ig-create { isolation: isolate; }
+/* The whole form fits on a laptop screen: about 750px with everything in it. */
+.ig-request { display: grid; align-content: start; gap: var(--spacing16); min-width: 0; padding: var(--spacing16) var(--ig-edge) var(--spacing48); }
+.ig-request-head > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--spacing8) var(--spacing16); min-height: 48px; }
+.ig-last { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing12); padding: var(--spacing12) var(--spacing16); }
+.ig-contents > .ig-last { margin-bottom: var(--spacing24); }
+/* With no search row, the line goes under the title. The panel's own line meets it there. */
+.ig-contents.is-few > .ig-page-head { margin: 0 calc(-1 * var(--ig-edge)); padding: 0 var(--ig-edge) var(--spacing24); border-bottom: 1px solid var(--ig-line); }
+.ig-contents.is-few > .ig-last { margin: var(--spacing24) 0 0; }
+.ig-last > div { min-width: 0; }
+.ig-last > .acko-button { flex: none; }
+.ig-form { display: grid; gap: var(--spacing20); min-width: 0; }
+.ig-form > section { display: grid; gap: var(--spacing8); }
+.ig-form-head { display: flex; justify-content: space-between; gap: var(--spacing8); font-variant-numeric: tabular-nums; }
+.ig-refs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: var(--spacing12); min-height: 56px; }
+.ig-refs[data-count='1'] { grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--spacing8); }
+.ig-refs.is-over { border-radius: var(--ig-card-radius); outline: 2px dashed var(--brandSelectionDefault); outline-offset: 4px; }
+.ig-ref { display: flex; align-items: center; gap: var(--spacing8); min-width: 0; height: 56px; padding: 0 var(--spacing10) 0 var(--spacing8); }
+.ig-ref > .acko-button { flex: none; }
+.ig-ref > .ig-ref-image { width: 40px; height: 40px; }
+/* Two share the row, so the names get what the picture and the gaps can spare. */
+.ig-refs[data-count='2'] .ig-ref { gap: var(--spacing6); padding: 0 var(--spacing6); }
+.ig-refs[data-count='2'] .ig-ref-image { width: 32px; height: 32px; }
+.ig-ref-image { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); flex: none; place-items: center; width: 64px; height: 64px; border-radius: var(--radius2xl); background: var(--ig-stage); }
+.ig-ref-image img { width: 84%; height: 84%; object-fit: contain; }
+.ig-ref-name { display: grid; flex: 1; min-width: 0; }
+.ig-prompt { position: relative; display: grid; gap: var(--spacing8); }
+.ig-count { position: absolute; top: 0; right: 0; font-variant-numeric: tabular-nums; }
+.ig-form > .ig-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing12); }
+.ig-settings > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.ig-setting { display: grid; align-content: start; gap: var(--spacing4); min-width: 0; }
+.ig-go { display: grid; justify-items: end; gap: var(--spacing12); }
+.ig-go > div { width: 100%; }
+.ig-create .ig-go { position: sticky; z-index: 1; bottom: 0; padding: var(--spacing12) 0 var(--spacing16); background: var(--ig-page); }
+/* What scrolls behind it fades out, as in the icon panel. */
+.ig-create .ig-go::before { content: ''; position: absolute; inset: auto 0 100%; height: 16px; background: linear-gradient(to top, var(--ig-page), transparent); pointer-events: none; }
+
+
+/* Before anything is made. The wall is only decoration, so it needs a screen with room. */
+.ig-empty { position: relative; min-width: 0; padding: var(--spacing24) var(--ig-edge) var(--spacing48); border-top: 1px solid var(--ig-line); animation: ig-fade-a var(--motion-fast) var(--ease-enter); }
+.ig-wall { display: none; }
+.ig-empty-foot { position: relative; display: grid; justify-items: center; gap: var(--spacing12); text-align: center; }
+.ig-empty-foot > .acko-alert { width: auto; text-align: left; }
+.ig-empty-foot > .ig-last { width: min(400px, 100%); margin-bottom: var(--spacing12); text-align: left; }
+.ig-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--spacing8); }
+
+.ig-create-stage { min-width: 0; padding: var(--spacing24) var(--ig-edge) var(--spacing48); border-top: 1px solid var(--ig-line); scroll-margin-top: 0; }
+.ig-create .ig-create-stage { animation: ig-fade-a var(--motion-fast) var(--ease-enter); }
+/* The result reads in one line: what it is and what to do with it, the picture, then how to change it. */
+.ig-stage-head { display: grid; align-items: center; gap: var(--spacing12) var(--spacing24); }
+.ig-keep { display: flex; flex-wrap: wrap; gap: var(--spacing8); }
+.ig-keep > div { flex: 1 1 auto; }
+/* One card: the large picture, a line, then every option. On a phone the options go under the picture. */
+.ig-board { display: grid; margin-top: var(--spacing16); overflow: hidden; border: 1px solid var(--ig-line); border-radius: var(--ig-card-radius); background: var(--ig-stage); }
+.ig-view-stage { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; min-width: 0; aspect-ratio: 1; text-align: center; transition: background-color var(--motion-base) var(--ease-move); }
+.ig-view-stage.is-dark { background: var(--ig-stage-dark); }
+.ig-view-stage > img { width: 100%; height: 100%; padding: var(--spacing32); object-fit: contain; }
+.ig-options { position: relative; display: flex; gap: var(--spacing12); min-width: 0; padding: var(--spacing16); border: 0; border-top: 1px solid var(--ig-line); overflow: auto; }
+.ig-option { position: relative; flex: none; }
+.ig-option:has(input) { cursor: pointer; }
+.ig-option-image { display: grid; place-items: center; width: 88px; height: 88px; border: 1px solid var(--ig-line); border-radius: var(--ig-card-radius); background: var(--ig-page); transition: border-color var(--motion-fast) var(--ease-move); }
+.ig-option:has(input) .ig-option-image { border-color: var(--ig-control-border); }
+.ig-option[data-chosen] .ig-option-image { border-color: var(--brandSelectionDefault); box-shadow: inset 0 0 0 1px var(--brandSelectionDefault); }
+.ig-option:has(:focus-visible) .ig-option-image { outline: 2px solid var(--brandSelectionDefault); outline-offset: 2px; }
+.ig-option-image img { width: 76%; height: 76%; object-fit: contain; }
+.ig-failed { display: grid; justify-items: start; gap: var(--spacing12); margin-top: var(--spacing16); }
+.ig-refine { display: grid; gap: var(--spacing12); margin-top: var(--spacing24); }
+/* As tall as the box and the chips it stands in for, so nothing jumps. */
+.ig-refine-wait { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--spacing12); min-height: 132px; }
+.ig-refine-row { display: grid; align-items: end; gap: var(--spacing12); }
+.ig-refine-row:has(.acko-text-input-error-text) { align-items: center; }
+.ig-quick { display: flex; flex-wrap: wrap; gap: var(--spacing8); }
+
+/* Send, add and fix (A8, B4, B6, C4). */
+.ig-stage-side { width: 100%; max-width: 880px; margin-inline: auto; }
+.ig-note { margin-bottom: var(--spacing16); }
+.ig-details { display: grid; gap: var(--spacing16); }
+.ig-details > :last-child:is(.acko-button) { margin-top: calc(-1 * var(--spacing4)); }
+.ig-details > [role='alert']:empty { display: none; }
+.ig-panel-view { display: flex; align-items: center; gap: var(--spacing12); }
+
+/* My works */
+.ig-work-name { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.ig-status { display: block; margin-top: var(--spacing4); }
+.ig-status.is-new { animation: ig-fade-a var(--motion-fast) var(--ease-enter); }
+
+/* Review (C6 to C8). One column, then the queue as a row over two, then three side by side. */
+.ig-review { isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); }
+.ig-queue { min-width: 0; padding-top: var(--spacing16); border-bottom: 1px solid var(--ig-line); }
+.ig-queue-head { display: flex; align-items: baseline; gap: var(--spacing8); padding: 0 var(--ig-edge); font-variant-numeric: tabular-nums; }
+.ig-queue ul { display: flex; gap: var(--spacing8); padding: var(--spacing8) var(--ig-edge) var(--spacing12); overflow-x: auto; overscroll-behavior-x: contain; }
+.ig-queue-item { flex: 0 0 208px; }
+.ig-queue-item button { display: flex; align-items: center; gap: var(--spacing12); width: 100%; min-height: 68px; padding: var(--spacing8); border: 1px solid transparent; border-radius: var(--ig-card-radius); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ig-queue-item button[aria-current] { border-color: var(--brandSelectionDefault); box-shadow: inset 0 0 0 1px var(--brandSelectionDefault); }
+.ig-queue-item button > :last-child { display: grid; min-width: 0; }
+.ig-queue-image { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); flex: none; place-items: center; width: 48px; height: 48px; overflow: hidden; }
+.ig-queue-image img { width: 100%; height: 100%; object-fit: contain; }
+.ig-review-main { min-width: 0; padding: var(--spacing16) var(--ig-edge) var(--spacing32); }
+.ig-review-head { display: flex; align-items: center; gap: var(--spacing12); margin-bottom: var(--spacing12); }
+.ig-review-head > div { min-width: 0; }
+.ig-review-head > .acko-avatar { flex: none; }
+.ig-review-stage[data-from='pick'] img { animation: ig-fade-a var(--motion-fast) var(--ease-enter); }
+.ig-review-stage[data-from='next'] img { animation: ig-fade-a var(--motion-medium) var(--ease-enter); }
+.ig-review-stage[data-from='above'] img { animation: ig-from-above var(--motion-medium) var(--ease-enter); }
+.ig-review-stage[data-from='below'] img { animation: ig-from-below var(--motion-medium) var(--ease-enter); }
+@keyframes ig-from-above { from { opacity: 0; transform: translateY(-16px); } }
+@keyframes ig-from-below { from { opacity: 0; transform: translateY(16px); } }
+.ig-compare { margin-top: var(--spacing24); }
+.ig-compare ul { display: grid; grid-template-columns: repeat(3, minmax(0, 136px)); gap: var(--spacing12); margin-top: var(--spacing12); }
+.ig-decide { display: grid; align-content: start; gap: var(--spacing24); min-width: 0; padding: var(--spacing24) var(--ig-edge) var(--spacing32); border-top: 1px solid var(--ig-line); }
+.ig-facts { display: grid; gap: var(--spacing12); }
+.ig-facts dl { display: grid; gap: var(--spacing8); margin: 0; }
+.ig-facts dt { color: var(--textSecondary); font-size: 14px; line-height: 20px; }
+.ig-facts dd { margin: 0; font-size: 16px; line-height: 24px; }
+.ig-decide-form { display: grid; gap: var(--spacing24); }
+.ig-decide-actions { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--spacing12); }
+.ig-decide .acko-separator { margin-bottom: var(--spacing8); }
+.ig-decide-actions > [role='alert']:empty { display: none; }
+.ig-decide-actions .ig-segments { margin: 0; }
+.ig-decide-form > .ig-details { align-content: start; }
+.ig-decide-pair { display: flex; flex-wrap: wrap; gap: var(--spacing8); }
+.ig-decide-pair > div { flex: 1 1 auto; }
+
+/* M8: the one special moment. The image arrives, then what to do with it. */
+.ig-view-stage img.is-fresh { animation: ig-reveal var(--motion-slow) var(--ease-reveal); }
+@keyframes ig-reveal { from { opacity: 0; transform: scale(0.96); } }
+/* M7: only while waiting, only after a second, and only if motion is welcome. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.ig-view-stage, .ig-option):is([data-state='queued'], [data-state='generating']) { animation: ig-pulse 2s ease-in-out 1s infinite; }
+}
+@keyframes ig-pulse { 50% { opacity: 0.6; } }
+
+/* Dialog: search stays, the icons scroll. */
+.ig-picker { height: min(720px, 100%); }
+.ig-picker .acko-dialog-body { display: grid; flex: 1; grid-template-rows: auto minmax(0, 1fr); gap: var(--spacing12); padding-block: var(--spacing4); overflow: hidden; }
+.ig-picker-none { display: grid; align-content: center; justify-items: center; gap: var(--spacing4); text-align: center; }
+.ig-dialog-grid[hidden] { display: none; }
+.ig-picker .acko-dialog-footer { justify-content: space-between; }
+/* Reaches the window's edge, so the scroll bar sits there and not on the cards. */
+.ig-dialog-grid { align-content: start; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); margin: 0 calc(-1 * var(--spacing24)) 0 calc(-1 * var(--spacing4)); padding: var(--spacing4) var(--spacing24) var(--spacing4) var(--spacing4); overflow-y: auto; overscroll-behavior: contain; }
+
+@media (min-width: 600px) {
+  .ig-panel { left: auto; width: min(400px, 100%); padding: var(--spacing24); border-left: 1px solid var(--ig-line); box-shadow: var(--ig-shadow); }
+  .ig-combine-row { display: flex; align-items: center; gap: var(--spacing24); }
+  .ig-combine-row > .acko-button { flex: none; margin-left: auto; }
+  .ig-slot { grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: var(--spacing16); }
+  .ig-grid-large { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ig-stage-head { grid-template-columns: minmax(0, 1fr) auto; }
+  .ig-keep > div { flex: none; }
+  .has-options > .ig-board { grid-template-columns: minmax(0, 1fr) auto; }
+  .ig-view-stage { aspect-ratio: auto; height: clamp(320px, 52dvh, 480px); }
+  /* As tall as the picture beside it, and scrolls when there are more. */
+  .ig-options { flex-direction: column; height: 0; min-height: 100%; border-top: 0; border-left: 1px solid var(--ig-line); }
+  .ig-refine-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .ig-review-stage { aspect-ratio: auto; height: clamp(320px, 52dvh, 480px); }
+  .ig-review-stage img { width: 100%; }
+}
+@media (min-width: 900px) {
+  html { scroll-padding-top: 88px; }
+  .ig-search-bar { grid-template-columns: minmax(0, 400px) auto 1fr; gap: var(--spacing16); }
+  .ig-search-bar > :is(.ig-segments, .acko-button) { grid-area: auto; }
+  .ig-search-bar > .acko-button { justify-self: end; }
+  .ig-search-bar .ig-segments { margin: 0; padding: 0; overflow: visible; }
+  /* Many statuses with counts: the search box gives way first, then they scroll sideways. */
+  .ig-works-bar { display: flex; }
+  .ig-works-bar > .ig-search { flex: 0 1000 400px; min-width: 220px; }
+  .ig-works-bar .ig-segments { min-width: 0; margin: -4px; padding: 4px; overflow-x: auto; }
+  .ig-works-bar > .acko-button { flex: none; margin-left: auto; }
+  .ig-tabs { order: 0; flex-basis: auto; }
+  .ig-tab { min-height: 60px; }
+  .ig-grid-large { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .ig-grid-large :is(.ig-tile, .ig-loading-tile) { aspect-ratio: 5 / 4; }
+  .ig-create { display: grid; grid-template-columns: 360px minmax(0, 1fr); min-height: calc(100dvh - 61px); }
+  .ig-create .ig-request { display: flex; flex-direction: column; width: 100%; padding: var(--spacing16) var(--spacing24) 0 var(--ig-edge); border-right: 1px solid var(--ig-line); }
+  .ig-create .ig-form { flex: 1; grid-template-rows: auto auto auto 1fr; }
+  .ig-create .ig-go { align-self: end; }
+  .ig-create-stage { border-top: 0; }
+  /* The picture takes what is left, so the whole result fits on the screen. */
+  .ig-view-stage { height: clamp(300px, calc(100dvh - 372px), 600px); }
+  .ig-empty { position: sticky; top: 0; align-self: start; display: grid; align-items: end; height: calc(100dvh - 61px); padding-bottom: var(--spacing32); border-top: 0; overflow: hidden; }
+  .ig-wall { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing4); padding: var(--spacing4) var(--spacing4) 0; mask-image: linear-gradient(#000 40%, transparent 78%); }
+  .ig-wall > div { display: flex; flex-direction: column; gap: var(--spacing4); }
+  .ig-wall span { flex: 1 1 0; border: 1px solid var(--ig-line); border-radius: var(--ig-card-radius); background: var(--ig-stage); }
+  .ig-review { grid-template-columns: minmax(0, 1fr) 360px; }
+  .ig-queue { grid-column: 1 / -1; }
+  .ig-decide { border-top: 0; border-left: 1px solid var(--ig-line); padding: var(--spacing16) var(--spacing24) var(--spacing24); }
+}
+@media (min-width: 1200px) {
+  .ig-create { grid-template-columns: 420px minmax(0, 1fr); }
+  .ig-review { grid-template-columns: 252px minmax(0, 1fr) 360px; min-height: calc(100dvh - 61px); }
+  .ig-queue { grid-column: auto; padding-top: var(--spacing24); border-right: 1px solid var(--ig-line); border-bottom: 0; }
+  .ig-queue-head { display: grid; gap: 0; }
+  .ig-queue ul { display: grid; gap: var(--spacing4); padding: var(--spacing12) var(--spacing12) var(--spacing24) var(--spacing24); }
+  .ig-review-main { padding: var(--spacing24) var(--spacing32) var(--spacing32); }
+  .ig-decide { position: sticky; top: 0; grid-template-rows: auto minmax(0, 1fr); align-self: start; min-height: calc(100dvh - 61px); padding: var(--spacing24); }
+  .ig-decide-form { grid-template-rows: 1fr auto; }
+  /* The list carries the line between the two, so it runs all the way down. The panel's own space above its name
+     stays the same whether the page is at the top or scrolled. */
+  .ig-library.is-open { display: grid; grid-template-columns: minmax(0, 1fr) var(--ig-panel); margin-bottom: calc(-1 * var(--spacing48)); }
+  .ig-library.is-open > .ig-library-main { min-height: calc(100dvh - var(--ig-search-bar)); padding: 0 var(--spacing32) var(--spacing48) 0; border-right: 1px solid var(--ig-line); }
+  .ig-panel { position: sticky; z-index: auto; top: var(--ig-search-bar); align-self: start; width: auto; max-height: calc(100dvh - var(--ig-search-bar)); margin-right: calc(-1 * var(--ig-edge)); padding: var(--spacing32) var(--ig-edge) var(--spacing32) var(--spacing32); border-left: 0; box-shadow: none; overscroll-behavior: auto; scrollbar-width: none; }
+  /* One scroll for the page: the image gives way until the panel fits. Only a very short window makes the panel scroll. */
+  .ig-library .ig-panel { display: flex; flex-direction: column; padding-bottom: 0; }
+  .ig-library .ig-panel-body { display: flex; flex-direction: column; min-height: 0; }
+  .ig-library .ig-panel-body > * { flex: none; }
+  .ig-library .ig-panel-body > .ig-stage { flex: 0 1 auto; min-height: 160px; }
+  .ig-library .ig-panel-body::after { content: ''; flex: none; height: var(--spacing8); }
+  /* The line between the two runs the whole way down, whichever side is longer. */
+  .ig-library.is-few .ig-panel { top: 0; max-height: 100dvh; }
+  .ig-library.is-few.is-open > .ig-library-main { min-height: calc(100dvh - 168px); }
+  .ig-result.is-open { --ig-side: 304px; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--ig-side); gap: var(--spacing24); min-height: calc(100dvh - 133px); }
+  .ig-result.is-open::before { content: ''; position: absolute; top: calc(-1 * var(--spacing24)); right: var(--ig-side); bottom: calc(-1 * var(--spacing48)); width: 1px; background: var(--ig-line); }
+  /* Its title is level with the one beside it. */
+  .ig-result .ig-panel { top: 0; max-height: 100dvh; padding-top: 11px; padding-left: var(--spacing24); }
+  .ig-result .ig-panel-view { display: none; }
+}
+@media (min-width: 1440px) {
+  .ig-result.is-open { --ig-side: 352px; }
+}
+/* A short window: the same form, closer together. */
+@media (min-width: 900px) and (max-height: 780px) {
+  .ig-create .ig-request { gap: var(--spacing4); }
+  .ig-create .ig-request-head > div { min-height: 40px; }
+  .ig-create .ig-form { gap: var(--spacing12); }
+  .ig-form > .ig-settings { gap: var(--spacing8) var(--spacing12); }
+  .ig-create .ig-go { padding: var(--spacing8) 0 var(--spacing12); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .ig-item:hover .ig-item-download { opacity: 1; pointer-events: auto; }
+  .ig-item:hover .ig-item-open .ig-tile img { transform: scale(1.04); }
+  .ig-queue-item button:hover:not([aria-current]) { border-color: var(--ig-control-border-hover); }
+  .ig-tab:hover { color: var(--textPrimary); }
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes ig-enter { from { opacity: 0; } }
+  .ig-item-open .ig-tile img { transform: none !important; }
+  @keyframes ig-panel-in { from { opacity: 0; } }
+  @keyframes ig-reveal { from { opacity: 0; } }
+  @keyframes ig-from-above { from { opacity: 0; } }
+  @keyframes ig-from-below { from { opacity: 0; } }
+}

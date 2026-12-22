@@ -24,7 +24,7 @@ def keys_in_use():
     """key -> the cache header it should have: one year for the library and
     approved visuals, 30 days for drafts (they're deleted after 30 days)."""
     keys = {}
-    manifest = json.load(open(os.path.join(ROOT, "style03_asset_manifest.json")))
+    manifest = json.load(open(os.path.join(ROOT, "data", "style03", "style03_asset_manifest.json")))
     for group, entries in manifest.items():
         if group.startswith("_") or not isinstance(entries, dict):
             continue

@@ -1,0 +1,21 @@
+/* The design system's own styles, compiled by Tailwind. Only the components Icon Gen uses. Drawer is what Dropdown
+   opens on a phone. */
+/* The reset the components are built on, such as fields using the page's font. */
+@import 'tailwindcss/preflight.css' layer(base);
+@import '@acko/tokens/tokens.css';
+@import '@acko/css/alert.css';
+@import '@acko/css/avatar.css';
+@import '@acko/css/badge.css';
+@import '@acko/css/button.css';
+@import '@acko/css/card.css';
+@import '@acko/css/chip.css';
+@import '@acko/css/dialog.css';
+@import '@acko/css/drawer.css';
+@import '@acko/css/dropdown.css';
+@import '@acko/css/separator.css';
+@import '@acko/css/skeleton.css';
+@import '@acko/css/text-input.css';
+@import '@acko/css/textarea.css';
+@import '@acko/css/toast.css';
+@import '@acko/css/toggle.css';
+@import '@acko/css/typography.css';

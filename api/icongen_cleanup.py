@@ -4,13 +4,16 @@ blob_store.ICONGEN_DRAFT_DAYS (30 days). Rejected visuals are simply
 unapproved, so they go the same way.
 
 What goes: the image, its thumbnail and its history row. What never goes:
-anything approved, anything someone saved to a collection, and anything
-outside generated/icon-* (the style03/ library is never touched).
+anything approved, anything someone saved to a collection, anything in review
+or sent back for changes, and anything outside generated/icon-* (the style03/
+library is never touched).
 
 The 30 days count from launch, not from when a draft was made: the first
 live (non-dry) run records its time in icongen_cleanup_state, and nothing
 is deleted until 30 days after that. Drafts made before launch therefore
 get the full 30 days too. Dry runs never record the launch.
+
+Requests older than 30 days go too, with any image somebody uploaded for them.
 
 Runs daily from Vercel cron (GET /api/icongen/cleanup, see main.py and
 vercel.json) and by hand with scripts/icongen_cleanup.py. Each run does a
@@ -21,12 +24,23 @@ import time
 
 import blob_store
 import db
+import icongen_flow
+import icongen_generate
 
 BATCH = 40
 TIME_BUDGET_S = 7.0
 
 
 DAY_MS = 86400 * 1000
+
+# 'approved' here means the item was approved and later taken out of the
+# library on today's page, so it is waiting for review again.
+DELETABLE = (
+    "kind = 'icon' AND NOT approved "
+    "AND id NOT IN (SELECT item_id FROM collections) "
+    "AND id NOT IN (SELECT image_id FROM icongen_item "
+    "WHERE status IN ('in_review', 'changes_needed', 'approved'))"
+)
 
 
 def _launch_ms(record=False, now_ms=None):
@@ -54,10 +68,9 @@ def expired_drafts(limit=BATCH, now_ms=None, launch_ms=None):
     # Nothing is old enough until 30 days after launch.
     if launch_ms is None or launch_ms > cutoff:
         return []
+    icongen_flow.init_db()
     rows = db.get_conn().execute(
-        "SELECT id, image_url, created_at FROM history "
-        "WHERE kind = 'icon' AND NOT approved AND created_at < %s "
-        "AND id NOT IN (SELECT item_id FROM collections) "
+        f"SELECT id, image_url, created_at FROM history WHERE {DELETABLE} AND created_at < %s "
         "ORDER BY created_at ASC LIMIT %s",
         (cutoff, int(limit)),
     ).fetchall()
@@ -83,18 +96,26 @@ def run(dry_run=False, limit=BATCH, time_budget_s=TIME_BUDGET_S):
     if dry_run:
         return {"dry_run": True, "would_delete": len(todo), "deletes_from": _starts(launch),
                 "keys": [t["key"] for t in todo]}
+    icongen_generate.delete_old()
     conn = db.get_conn()
     deleted, failed = 0, 0
     for t in todo:
         if time.time() - started > time_budget_s:
             break
+        # Check again and hold the row: someone may have sent it for approval since.
+        if not conn.execute(f"SELECT 1 FROM history WHERE id = %s AND {DELETABLE} FOR UPDATE SKIP LOCKED",
+                            (t["id"],)).fetchone():
+            conn.commit()
+            continue
         try:
             blob_store.delete_icongen_key(t["key"])
         except Exception as e:
+            conn.rollback()
             print(f"[icongen-cleanup] could not delete {t['key']}: {e}")
             failed += 1
             continue
         conn.execute("DELETE FROM history WHERE id = %s AND NOT approved", (t["id"],))
+        conn.execute("DELETE FROM icongen_item WHERE image_id = %s", (t["id"],))
         conn.commit()
         deleted += 1
     return {"deleted": deleted, "failed": failed, "remaining_in_batch": len(todo) - deleted - failed,

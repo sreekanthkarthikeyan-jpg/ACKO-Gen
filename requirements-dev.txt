@@ -1,0 +1,6 @@
+# Local development only. Hosts install requirements.txt.
+-r requirements.txt
+# Bundled Postgres, so no system database is needed.
+pgserver
+# Reads the vehicle master list (scripts/build_vehicle_catalog.py).
+openpyxl

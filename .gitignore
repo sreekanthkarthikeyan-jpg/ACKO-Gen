@@ -8,5 +8,7 @@ node_modules/
 .DS_Store
 gen_debug.log
 pending_requests.json
-generated/*
-!generated/.gitkeep
+.venv/
+__pycache__/
+.local/
+frontend/dist/

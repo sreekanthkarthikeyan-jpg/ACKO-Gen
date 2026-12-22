@@ -3,7 +3,7 @@
 CORS proxy + app backend for ACKO Image Generator.
 Relays browser requests → api.magnific.com, adding CORS headers.
 Also gates access behind a simple @acko.tech email login.
-Run: python3 main.py, then open generate.html in any browser.
+Run: scripts/start.sh (or python3 api/main.py) and open the printed address.
 Deployed on Render as a normal long-running process (no serverless entry
 point needed). Persistent state lives in Postgres (db.py, e.g. Neon) and
 Supabase Storage (blob_store.py) — Render's own filesystem is NOT durable
@@ -55,8 +55,8 @@ def load_env_file(path):
 # DATABASE_URL / SUPABASE_* at module scope, so anything loaded after them is
 # already too late. Deployments set these in the dashboard instead, where the
 # .env file simply doesn't exist and this is a no-op.
-load_env_file(os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env"))
+import paths
+load_env_file(paths.ENV_FILE)
 
 import db
 import blob_store
@@ -70,21 +70,16 @@ import history_store
 import collection_store
 import feedback_store
 import icongen_cleanup
+import icongen_flow
+import icongen_routes
 import icongen_state
 
 PORT = int(os.environ.get("PORT", 3458))
 MAGNIFIC_BASE = "https://api.magnific.com"
 OPENAI_BASE = "https://api.openai.com"
 REMOVE_BG_API = "https://api.remove.bg/v1.0/removebg"
-# This file lives in api/ (Vercel's Python runtime only recognizes the
-# `handler` convention for files under api/), but generate.html, Skills/,
-# Vehicles-data/, and vehicle_catalog.json/.txt all still live at the
-# project root one level up.
-HTML_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ENV_FILE = os.path.join(HTML_DIR, ".env")
-# Only used for local dev now — Render/Vercel deployments get every var from
-# the dashboard's Environment Variables, not a checked-in-adjacent .env file.
-DATA_DIR = os.environ.get("DATA_DIR", HTML_DIR)
+# This file must stay in api/: Vercel's Python runtime only recognizes the
+# `handler` convention there. Pages and data live elsewhere; see paths.py.
 
 
 def _ext_for_mime(mime):
@@ -223,9 +218,7 @@ def remove_bg_cutout(image_url=None, image_bytes=None, filename="vehicle.png"):
 # Universal vehicle base reference — kept server-side only (never shown in the
 # prompt UI). Injected into Magnific requests when the client sends
 # x-acko-vehicle-ref: 1.
-VEHICLE_REF_PATH = os.path.join(
-    HTML_DIR, "Vehicles-data", "vehicle_base_reference.png"
-)
+VEHICLE_REF_PATH = paths.VEHICLE_REF_IMAGE
 _vehicle_ref_cache = None  # (data_uri, mime, mtime)
 
 
@@ -859,7 +852,7 @@ class handler(BaseHTTPRequestHandler):
             return
         if path_no_query == "/" or path_no_query == "/generate.html":
             try:
-                with open(os.path.join(HTML_DIR, "generate.html"), "rb") as f:
+                with open(os.path.join(paths.WEB_DIR, "generate.html"), "rb") as f:
                     body = f.read()
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -886,11 +879,10 @@ class handler(BaseHTTPRequestHandler):
             return
 
         # Vehicle catalog + exportable prompt lists.
-        if path_no_query in ("/vehicle_catalog.json", "/vehicle_prompts.json", "/vehicle_prompts.txt",
-                             "/style03_icon_settings.json", "/style03_asset_manifest.json"):
-            fname = path_no_query.lstrip("/")
+        if path_no_query in paths.DATA_FILES:
+            fname = paths.DATA_FILES[path_no_query]
             try:
-                with open(os.path.join(HTML_DIR, fname), "rb") as f:
+                with open(fname, "rb") as f:
                     body = f.read()
                 ctype = "application/json" if fname.endswith(".json") else "text/plain; charset=utf-8"
                 self.send_response(200)
@@ -908,7 +900,7 @@ class handler(BaseHTTPRequestHandler):
         # holds the permanent public URL directly) — no /generated/<file>
         # route needed.
 
-        # Icongen v2: its own page and its own static files (icongen/), so the
+        # Icongen v2: its own page and its own static files (web/icongen/), so the
         # shared generate.html is never touched. Whitelisted by extension.
         if path_no_query == "/icongen.html" or path_no_query.startswith("/icongen/"):
             rel = "icongen.html" if path_no_query == "/icongen.html" else path_no_query.lstrip("/")
@@ -921,7 +913,7 @@ class handler(BaseHTTPRequestHandler):
                 self.end_headers()
                 return
             try:
-                with open(os.path.join(HTML_DIR, rel), "rb") as f:
+                with open(os.path.join(paths.WEB_DIR, rel), "rb") as f:
                     body = f.read()
             except FileNotFoundError:
                 self.send_response(404)
@@ -935,6 +927,10 @@ class handler(BaseHTTPRequestHandler):
             self.send_cors()
             self.end_headers()
             self.wfile.write(body)
+            return
+
+        # Icon Gen: approval flow (see api/icongen_routes.py).
+        if icongen_routes.handle(self, "GET", verify_session, require_permission):
             return
 
         # Icongen v2: review state (curator) and library edits (everyone signed in).
@@ -954,14 +950,14 @@ class handler(BaseHTTPRequestHandler):
             self.send_json(200, {"items": icongen_state.library_edits()})
             return
 
-        # Design-system Skills (tokens, fonts) — read-only static assets.
+        # Design system (tokens, fonts), in design-system/ but served at /Skills/.
         if path_no_query.startswith("/Skills/"):
             rel = path_no_query[len("/Skills/"):]
             if ".." in rel or rel.startswith("/"):
                 self.send_response(400)
                 self.end_headers()
                 return
-            fpath = os.path.join(HTML_DIR, "Skills", rel)
+            fpath = os.path.join(paths.DESIGN_SYSTEM_DIR, rel)
             try:
                 with open(fpath, "rb") as f:
                     body = f.read()
@@ -995,7 +991,7 @@ class handler(BaseHTTPRequestHandler):
                 self.send_response(400)
                 self.end_headers()
                 return
-            fpath = os.path.join(HTML_DIR, "node_modules", "@coreui", "icons", rel)
+            fpath = os.path.join(paths.COREUI_ICONS_DIR, rel)
             try:
                 with open(fpath, "rb") as f:
                     body = f.read()
@@ -1332,7 +1328,8 @@ class handler(BaseHTTPRequestHandler):
                 self.send_json(400, {"error": "Size must be 500 or 1000, format PNG or WebP."})
                 return
             try:
-                body = blob_store.icongen_download_png(str(data.get("url", "")), px, fmt)
+                body = blob_store.icongen_download_png(str(data.get("url", "")), px, fmt,
+                                                       square=data.get("square") is True)
             except ValueError as e:
                 self.send_json(400, {"error": str(e)})
                 return
@@ -1346,6 +1343,10 @@ class handler(BaseHTTPRequestHandler):
             self.send_cors()
             self.end_headers()
             self.wfile.write(body)
+            return
+
+        # Icon Gen: approval flow (see api/icongen_routes.py).
+        if icongen_routes.handle(self, "POST", verify_session, require_permission):
             return
 
         # Icongen v2 only (see api/icongen_state.py).
@@ -1721,6 +1722,10 @@ class handler(BaseHTTPRequestHandler):
             if row["email"] != email and user_store.get_permission(email) != "Admin":
                 self.send_json(403, {"error": "You can only delete your own history items."})
                 return
+            # Icon Gen only: an icon in the approval flow can't vanish from under it.
+            if row["kind"] == "icon" and icongen_flow.is_waiting(hist_id):
+                self.send_json(409, {"error": "This icon is in the approval flow, so it can't be deleted."})
+                return
             try:
                 history_store.delete_history_row(hist_id)
             except ValueError as e:
@@ -1789,8 +1794,8 @@ class handler(BaseHTTPRequestHandler):
             if not key or not label:
                 self.send_json(400, {"error": "Both an asset and a name are required."})
                 return
-            man_path = os.path.join(HTML_DIR, "style03_asset_manifest.json")
-            set_path = os.path.join(HTML_DIR, "style03_icon_settings.json")
+            man_path = paths.STYLE03_MANIFEST
+            set_path = paths.STYLE03_SETTINGS
             try:
                 with open(man_path, "r", encoding="utf-8") as f:
                     man = json.load(f)
@@ -2309,7 +2314,8 @@ if __name__ == "__main__":
     # 0.0.0.0 so this works both locally and on a real host.
     server = ThreadingHTTPServer(("0.0.0.0", PORT), handler)
     print(f"\n  ACKO Image Generator proxy running on port {PORT}")
-    print(f"  Open in browser → http://localhost:{PORT}/generate.html\n")
+    print(f"  Icongen            → http://localhost:{PORT}/icongen.html")
+    print(f"  Imagen, Vehiclegen → http://localhost:{PORT}/generate.html\n")
     if not MAGNIFIC_KEY:
         print("  WARNING: MAGNIFIC_KEY is not set in .env — image generation will fail with a 401/403 until it is.\n")
     if not OPENAI_API_KEY:

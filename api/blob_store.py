@@ -121,10 +121,11 @@ def thumb_key(key):
     return f"thumbs/{key}.webp"
 
 
-def icongen_download_png(url, px, fmt="png"):
+def icongen_download_png(url, px, fmt="png", square=False):
     """A visual from this bucket, shrunk to `px` on its longest edge. PNG is
     losslessly optimised (same pixels); WebP is quality 85 with alpha, ~85%
-    smaller, for screens. Only reads keys in our own bucket."""
+    smaller, for screens. With `square`, the icon is centred on a clear px by px
+    canvas (never stretched or enlarged). Only reads keys in our own bucket."""
     import io
     from PIL import Image
     prefix = public_url("")
@@ -137,6 +138,10 @@ def icongen_download_png(url, px, fmt="png"):
     im = Image.open(io.BytesIO(obj["Body"].read())).convert("RGBA")
     if max(im.size) > px:
         im.thumbnail((px, px), Image.LANCZOS)
+    if square and im.size != (px, px):
+        canvas = Image.new("RGBA", (px, px), (0, 0, 0, 0))
+        canvas.paste(im, ((px - im.width) // 2, (px - im.height) // 2))
+        im = canvas
     out = io.BytesIO()
     if fmt == "webp":
         im.save(out, "WEBP", quality=85, method=4)

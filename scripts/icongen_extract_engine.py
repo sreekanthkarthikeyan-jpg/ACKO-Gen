@@ -1,5 +1,5 @@
 """
-Build icongen/engine.js: the Style 03 prompt engine, copied verbatim from
+Build web/icongen/engine.js: the Style 03 prompt engine, copied verbatim from
 generate.html so Icongen v2 makes exactly the same prompts as v1 without
 touching the shared page. Re-run this whenever the Style 03 code in
 generate.html changes:
@@ -8,13 +8,19 @@ generate.html changes:
 
 Sections are found by their first and last function names, not line numbers,
 so ordinary edits elsewhere in generate.html don't break it.
+
+engine.js has since been edited by hand (uploaded images, Style 03 settings,
+back views), and none of that is in generate.html or in this script. So this
+stops if it would change the file. Pass --force to overwrite, then restore
+those edits from git.
 """
 import os
 import re
+import sys
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-SRC = os.path.join(ROOT, "generate.html")
-OUT = os.path.join(ROOT, "icongen", "engine.js")
+SRC = os.path.join(ROOT, "web", "generate.html")
+OUT = os.path.join(ROOT, "web", "icongen", "engine.js")
 
 # (start marker, end marker): from the start line up to (not including) the end line.
 SECTIONS = [
@@ -84,6 +90,11 @@ def main():
     body = "\n\n".join(chunks)
     noops = "\n".join(f"function {n}() {{}}" for n in NOOPS)
     out = PRELUDE + "\n" + body + "\n\n// ---- v1 UI hooks, inert in v2 ----\n" + noops + "\n" + EPILOGUE
+    if os.path.exists(OUT) and "--force" not in sys.argv:
+        with open(OUT, encoding="utf-8") as f:
+            if f.read() != out:
+                sys.exit("Not written: engine.js has changes this script would delete. "
+                         "See the note at the top of this file; --force overwrites.")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     open(OUT, "w", encoding="utf-8").write(out)
     print(f"wrote {OUT} ({len(out.splitlines())} lines)")

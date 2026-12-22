@@ -1,0 +1,62 @@
+/* Tokens that @acko/css 4.0.4 asks for and @acko/tokens 4.0.3 doesn't have. Without them Dialog has no background and
+   Toggle has no selected colour. Each one points at the token the design system itself used for it in the Umbrella copy.
+   Delete this file when a new @acko/tokens brings them. */
+:root {
+  --colorSurfaceOverlay: var(--surfaceOverlayDefault);
+  --colorSurface: var(--surfaceCardDefault);
+  --colorSurfaceRaised: var(--surfaceCardDefault);
+  --colorSurfaceRaisedHover: var(--surfaceCardHover);
+  --colorDisabledBg: var(--surfaceControlDisabled);
+  --colorBtnDisabledBg: var(--surfaceControlDisabled);
+  --colorBorderSubtle: var(--borderDefaultSoft);
+  --colorBorder: var(--borderDefaultMedium);
+  --colorTextDefault: var(--textPrimary);
+  --colorToggleText: var(--textPrimary);
+  --colorTextSecondary: var(--textSecondary);
+  --colorBtnDisabledText: var(--textDisabled);
+  --colorToggleBg: var(--surfaceCardSubtle);
+  --colorToggleBgHover: var(--surfaceCardActive);
+  --colorToggleActiveBg: var(--brandSurfaceSubtle);
+  --colorToggleActiveText: var(--brandLabelDefault);
+  --colorPrimaryHover: var(--brandSelectionHover);
+  --colorError: var(--surfaceStatusError);
+  --colorToastErrorBg: var(--surfaceStatusError);
+  --colorErrorSubtle: var(--surfaceStatusErrorSubtle);
+  --colorErrorText: var(--textStatusError);
+  --colorSuccess: var(--surfaceStatusSuccess);
+  --colorToastSuccessBg: var(--surfaceStatusSuccess);
+  --colorSuccessSubtle: var(--surfaceStatusSuccessSubtle);
+  --colorSuccessText: var(--textStatusSuccess);
+  --colorToastInfoBg: var(--surfaceStatusInfo);
+  --colorToastWarningBg: var(--surfaceStatusWarning);
+  --colorToastBg: var(--surfaceStaticBlackFixed);
+  --colorToastBorder: var(--surfaceStaticBlackFixed);
+  --colorToastText: var(--textStaticLight);
+  --colorToastErrorText: var(--textStaticLight);
+  --colorToastInfoText: var(--textStaticLight);
+  --colorToastSuccessText: var(--textStaticLight);
+  --colorToastWarningText: var(--textStaticLight);
+  --colorToastCloseIconHover: var(--textStaticLight);
+  --colorToastProgressFill: var(--textStaticLight);
+  --colorToastCloseIcon: var(--alphaWhiteA700);
+  --colorToastProgressTrack: var(--borderStaticFixedWhiteTrack);
+  --colorToastSpinnerTrack: var(--borderStaticFixedWhiteTrack);
+  --fontBodyLgSize: var(--typefaceSizeBase);
+  --fontBodyLgLine: var(--typefaceLineHeightBase);
+  --fontBodyMdSize: var(--typefaceSizeSm);
+  --fontBodySmSize: var(--typefaceSizeSm);
+  --fontLabelMdSize: var(--typefaceSizeSm);
+  --fontBodyMdLine: var(--typefaceLineHeightXs);
+  --fontBodySmLine: var(--typefaceLineHeightXs);
+  --fontLabelMdLine: var(--typefaceLineHeightXs);
+  --fontBodyMdWeight: var(--typefaceWeightRegular);
+  --fontBodySmWeight: var(--typefaceWeightRegular);
+  --fontLabelLgWeight: var(--typefaceWeightMedium);
+  --fontLabelMdWeight: var(--typefaceWeightMedium);
+  --fontHeadingSmWeight: var(--typefaceWeightSemibold);
+  --shadowLg: var(--shadowL);
+  --fontBodyLgSpacing: 0px;
+  --fontBodySmSpacing: 0px;
+  --easeOutQuart: cubic-bezier(0.25, 1, 0.5, 1);
+  --shadowFocusRing: 0 0 0 2px var(--brandPrimary200);
+}

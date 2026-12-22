@@ -1,0 +1,45 @@
+{
+  "name": "icon-gen-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@acko/alert": "4.0.3",
+    "@acko/avatar": "4.0.3",
+    "@acko/badge": "4.0.3",
+    "@acko/button": "4.0.3",
+    "@acko/card": "4.0.3",
+    "@acko/chip": "4.0.3",
+    "@acko/css": "4.0.4",
+    "@acko/dialog": "4.0.3",
+    "@acko/dropdown": "4.0.3",
+    "@acko/separator": "4.0.3",
+    "@acko/skeleton": "4.0.3",
+    "@acko/text-input": "4.0.3",
+    "@acko/textarea": "4.0.3",
+    "@acko/toast": "4.0.3",
+    "@acko/toggle": "4.0.3",
+    "@acko/tokens": "4.0.3",
+    "@acko/typography": "4.0.3",
+    "@hugeicons/core-free-icons": "^4.5.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,48 @@
+/* Icon Gen's own tokens. Every duration, curve and size used in src/ comes from here or from the design system.
+   Never set a design system token here. */
+:root {
+  /* Motion (handoff MOTION-AND-UI.md). Nothing runs longer than 400ms. */
+  --motion-instant: 70ms;
+  --motion-fast: 110ms;
+  --motion-base: 150ms;
+  --motion-medium: 240ms;
+  --motion-slow: 400ms;
+  --ease-move: cubic-bezier(0.2, 0, 0.38, 0.9);
+  --ease-enter: cubic-bezier(0, 0, 0.38, 0.9);
+  --ease-exit: cubic-bezier(0.2, 0, 1, 0.9);
+  --ease-reveal: cubic-bezier(0, 0, 0.3, 1);
+
+  /* Colour roles */
+  --ig-page: var(--solidGreyWhite);
+  --ig-stage: var(--surfacePagePrimary);
+  --ig-stage-dark: #1b1b1f; /* handoff: "View on dark" changes only the image area */
+  --ig-tint: var(--brandSurfaceSubtle);
+  --ig-line: var(--borderDefaultSoft);
+  --ig-control-border: var(--solidGrey350); /* 3.25:1 on white; Umbrella's own is 2.0:1 */
+  --ig-control-border-hover: var(--solidGrey500);
+  --ig-focus: var(--brandSelectionDefault);
+
+  /* Sizes */
+  --ig-control: 48px;
+  --ig-card-radius: var(--radius5xl);
+  --ig-target: 44px;
+  --ig-edge: 16px;
+  --ig-tile-min: 150px;
+  --ig-panel: 360px;
+  --ig-search-bar: 77px;
+  --ig-page-top: 280px; /* header, title and search row, plus the space at the bottom of a page */
+  --ig-shadow-soft: 0 8px 24px rgb(15 15 16 / 8%); /* the front tile of an empty page */
+  --ig-shadow: 0 16px 48px rgb(15 15 16 / 18%); /* floating messages and panels only */
+}
+@media (min-width: 600px) {
+  :root { --ig-edge: 32px; }
+}
+
+/* Reduced motion: every change is a short fade. Movement itself is taken out where it is written. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-base: var(--motion-fast);
+    --motion-medium: var(--motion-fast);
+    --motion-slow: var(--motion-fast);
+  }
+}
